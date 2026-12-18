@@ -204,3 +204,7 @@ pause_when_idle = false
 # enabled = false
 # api_key = ""
 # model = "gemini-2.0-flash"
+
+# Optional root boost (off by default): Doze whitelist + game priority.
+# [root]
+# enabled = false
