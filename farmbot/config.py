@@ -198,7 +198,7 @@ class AttackConfig:
     # (elixir by its colour, other loot buildings by pictures taught; see
     # ``farmbot/lootspots.py``).
     placement: str = "spread"
-    troop_speed: int = 9  # 1 (slow) - 9 (fast): pause between single taps
+    troop_speed: int = 8  # 1 (slow) - 9 (fast): pause between single taps
     wave_speed: int = 9  # 1 (slow) - 9 (fast): pause between waves
     # Siege machines let the Clan Castle troops out when destroyed; off leaves them in the bar.
     use_siege: bool = False
