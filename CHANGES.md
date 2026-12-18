@@ -33,3 +33,4 @@ All original features preserved.
 - Fast profile enforced on settings load (old files kept slow values).
 - AI advisor wired into attacks (async log) + Test AI advisor button
   in Settings > AI Smart analyzing the last scouted base.
+- Bot speed choice in Settings > AI Smart: Slow/Normal/Fast/Turbo.
