@@ -256,6 +256,15 @@ PAGES = [
             _item("", "button", "Send a test alert", "Shows one on this phone, and posts one to the webhook if set.",
                   action="test_alert"),
         ]},
+        {"title": "AI Smart", "items": [
+            _item("ai.enabled", "switch", "AI advisor", "Base analysis with a free Gemini key "
+                  "(aistudio.google.com/apikey). Strategy, army and 3-star estimate in the log."),
+            _item("ai.api_key", "text", "Gemini API key", "Free key, no card needed. Stored only on this phone.",
+                  example="AIza..."),
+            _item("ai.model", "text", "AI model", "Gemini model name."),
+            _item("root.enabled", "switch", "Root boost", "Rooted phones: whitelist the game from battery "
+                  "optimisation and raise its priority. No game modification."),
+        ]},
         {"title": "Accounts", "items": [
             _item(PER_ACCOUNT, "switch", "Settings per account",
                   "For more than one Clash of Clans account: each gets its own settings, told apart by the "
