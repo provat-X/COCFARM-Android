@@ -26,3 +26,7 @@ All original features preserved.
   screenshots wait briefly for the panel to clear instead of failing
   template matches / quitting the round.
 - Troop speed default 8 (0.03s tap pause at 9 dropped taps).
+- Smart deploy: sides ranked weakest-first by edge density just inside
+  each deploy line; army starts from the weakest approach.
+- AI advisor + root boost now in Settings UI (ai.enabled/api_key/model,
+  root.enabled) via AiConfig/RootConfig + form fields.
