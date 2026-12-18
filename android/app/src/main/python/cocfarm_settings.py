@@ -140,7 +140,15 @@ def load_settings(folder: str):
 
     path = ensure_settings(folder)
     config = load_config(path)
-    return load_active(path) if config.profiles.per_account else config
+    config = load_active(path) if config.profiles.per_account else config
+    # Fast profile: settings files written by older builds keep slow
+    # values, so floor the speeds here (user can still go faster).
+    config.attack.troop_speed = max(config.attack.troop_speed, 8)
+    config.attack.wave_speed = max(config.attack.wave_speed, 9)
+    config.builder.troop_speed = max(config.builder.troop_speed, 8)
+    config.bot.collect_every = 1
+    config.bot.loop_delay = min(config.bot.loop_delay, 1.0)
+    return config
 
 
 # Whether this is a new install (the welcome tour due) is told by no settings
@@ -264,6 +272,8 @@ PAGES = [
             _item("ai.model", "text", "AI model", "Gemini model name."),
             _item("root.enabled", "switch", "Root boost", "Rooted phones: whitelist the game from battery "
                   "optimisation and raise its priority. No game modification."),
+            _item("", "button", "Test AI advisor", "Analyzes the last scouted base with your Gemini key "
+                  "and shows the result here.", action="test_ai"),
         ]},
         {"title": "Accounts", "items": [
             _item(PER_ACCOUNT, "switch", "Settings per account",
@@ -892,6 +902,25 @@ def test_alert(folder: str) -> str:
         said.append("✓ Sent to Discord: check the channel." if Notifier(cfg).test()
                     else "✗ Discord didn't take it. Check the webhook.")
     return " ".join(said) or "Turn on alerts on this phone, or paste a Discord webhook."
+
+
+def test_ai(folder: str) -> str:
+    """Run the AI advisor on the last scouted base; summary for the screen."""
+    cfg = load_config(ensure_settings(folder)).ai
+    if not cfg.enabled or not cfg.api_key:
+        return "Turn on AI advisor and paste your Gemini API key first."
+    base = os.path.join(folder, "cache", "base.png")
+    if not os.path.exists(base):
+        return "No base yet: start farming once, then test again."
+    from farmbot.ai_advisor import analyze
+    with open(base, "rb") as fh:
+        result = analyze(fh.read(), cfg.api_key, cfg.model)
+    if "error" in result:
+        return "✗ " + result["error"]
+    return ("✓ TH%s %s · 3-star ~%s%% · Army: %s · Weak: %s" % (
+        result.get("townHall", "?"), result.get("baseType", ""),
+        result.get("threeStarProbability", "?"), result.get("recommendedArmy", ""),
+        "; ".join(result.get("weaknesses", [])[:3])))
 
 
 def phone_alert(title: str, text: str, kind: str) -> None:
