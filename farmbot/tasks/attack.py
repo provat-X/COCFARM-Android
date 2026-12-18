@@ -92,6 +92,16 @@ def deploy_edges(game: Game, cfg: Config, war_map: bool = False) -> tuple[dict[s
         kept = [p for p in pts if not in_corner(p, w, h)]
         found[s] = kept or pts
     log.info("Deploy points: %s", ", ".join(f"{s} {len(found[s])} ({sources[s]})" for s in sides))
+    if getattr(cfg, "ai", None) is not None and cfg.ai.enabled and cfg.ai.api_key:
+        try:
+            import cv2 as _cv2
+            from farmbot.ai_advisor import analyze_async
+            ok, buf = _cv2.imencode(".jpg", screen, [_cv2.IMWRITE_JPEG_QUALITY, 80])
+            if ok:
+                analyze_async(buf.tobytes(), cfg.ai.api_key,
+                              lambda r: log.info("AI advisor: %s", r), cfg.ai.model)
+        except Exception as exc:
+            log.info("AI advisor skipped: %s", exc)
     try:
         game.smart_order = side_weakness(screen, found, center)
     except Exception:
