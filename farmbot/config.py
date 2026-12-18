@@ -563,6 +563,22 @@ class HumanConfig:
 
 
 @dataclass
+class AiConfig:
+    """Optional AI advisor (farmbot/ai_advisor.py): free Gemini key."""
+
+    enabled: bool = False
+    api_key: str = ""
+    model: str = "gemini-2.0-flash"
+
+
+@dataclass
+class RootConfig:
+    """Optional root boost (farmbot/rootboost.py), own phone only."""
+
+    enabled: bool = False
+
+
+@dataclass
 class NotifyConfig:
     """Messages to your phone through a Discord webhook (see ``farmbot/notify.py``)."""
 
@@ -894,6 +910,8 @@ class Config:
     schedule: ScheduleConfig = field(default_factory=ScheduleConfig)
     human: HumanConfig = field(default_factory=HumanConfig)
     notify: NotifyConfig = field(default_factory=NotifyConfig)
+    ai: AiConfig = field(default_factory=AiConfig)
+    root: RootConfig = field(default_factory=RootConfig)
     battery: BatteryConfig = field(default_factory=BatteryConfig)
     goal: GoalConfig = field(default_factory=GoalConfig)
     bot: BotConfig = field(default_factory=BotConfig)
