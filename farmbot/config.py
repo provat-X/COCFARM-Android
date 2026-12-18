@@ -198,8 +198,8 @@ class AttackConfig:
     # (elixir by its colour, other loot buildings by pictures taught; see
     # ``farmbot/lootspots.py``).
     placement: str = "spread"
-    troop_speed: int = 7  # 1 (slow) - 9 (fast): pause between single taps
-    wave_speed: int = 8  # 1 (slow) - 9 (fast): pause between waves
+    troop_speed: int = 9  # 1 (slow) - 9 (fast): pause between single taps
+    wave_speed: int = 9  # 1 (slow) - 9 (fast): pause between waves
     # Siege machines let the Clan Castle troops out when destroyed; off leaves them in the bar.
     use_siege: bool = False
     # Boost the army's super troops that show Activate, with dark elixir (never a Super Potion or gems).
@@ -615,7 +615,7 @@ class BotConfig:
     collect_elixir: bool = True
     collect_dark: bool = True
     collect_ice: bool = True  # the ice cube's bubble (it shows in the same pale bubble)
-    collect_every: int = 7  # ...every N rounds (1 = each round); the first round after Start always collects
+    collect_every: int = 1  # ...every N rounds (1 = each round); the first round after Start always collects
     collect_loot_cart: bool = True  # loot left over from defences, shown as a cart
     clear_gravestones: bool = True  # left by attackers' troops; tapping one clears them all
     # Snacks and potions waiting in the box left of Build: each green "Use"
@@ -632,7 +632,7 @@ class BotConfig:
     # Stop farming once all of these storages are full ("gold", "elixir", "dark").
     stop_when_full: list[str] = field(default_factory=list)
     max_attacks: int = 0  # 0 = unlimited
-    loop_delay: float = 3.0
+    loop_delay: float = 1.0
     history: str = "attacks.csv"  # one line per attack; "" turns it off
     error_screens: str = "screens/errors"  # screenshot saved when a round fails; "" turns it off
     # Where COCFARM's updates come from (GitHub "owner/name"; "" = never look).
@@ -644,11 +644,11 @@ class BotConfig:
 class WallsConfig:
     """Spending spare gold or elixir on walls (see ``farmbot/tasks/village.py``)."""
 
-    enabled: bool = False
+    enabled: bool = True
     use: str = "both"  # "gold", "elixir" or "both"
     # Keep this share of what the storages hold; walls get the rest.
-    keep_gold: float = 0.7
-    keep_elixir: float = 0.7
+    keep_gold: float = 0.3
+    keep_elixir: float = 0.3
     # Only spend a resource on walls once its storages are full.
     only_when_full: bool = False
 
@@ -761,7 +761,7 @@ class BuilderConfig:
     switch_hero: bool = True
     switch_below: float = 0.5
     troop_delay: float = 3.0  # seconds between the hero landing and the troops
-    troop_speed: int = 5  # 1 (slow) - 9 (fast): pause between the troops going down
+    troop_speed: int = 8  # 1 (slow) - 9 (fast): pause between the troops going down
     hero_ability: bool = True
     # Fired whenever its three charge bars are full; where the bars
     # can't be seen, once, this many seconds after the hero lands.
@@ -777,7 +777,7 @@ class BuilderConfig:
     collect_resources: bool = True  # empty the builder base gold mines, elixir collectors and gem mine
     # (no longer used: collecting goes by time, collect_minutes; kept so older
     # settings files still load)
-    collect_every: int = 7
+    collect_every: int = 1
     # ...once this many minutes have passed since the last time (0 = before
     # each battle): looking means a trip over to the second base and back, and
     # the collectors fill slowly, by the hour, however many battles go by.
