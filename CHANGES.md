@@ -30,3 +30,6 @@ All original features preserved.
   each deploy line; army starts from the weakest approach.
 - AI advisor + root boost now in Settings UI (ai.enabled/api_key/model,
   root.enabled) via AiConfig/RootConfig + form fields.
+- Fast profile enforced on settings load (old files kept slow values).
+- AI advisor wired into attacks (async log) + Test AI advisor button
+  in Settings > AI Smart analyzing the last scouted base.
