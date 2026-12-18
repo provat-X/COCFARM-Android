@@ -92,10 +92,44 @@ def deploy_edges(game: Game, cfg: Config, war_map: bool = False) -> tuple[dict[s
         kept = [p for p in pts if not in_corner(p, w, h)]
         found[s] = kept or pts
     log.info("Deploy points: %s", ", ".join(f"{s} {len(found[s])} ({sources[s]})" for s in sides))
+    try:
+        game.smart_order = side_weakness(screen, found, center)
+    except Exception:
+        game.smart_order = list(sides)
     game.deploy_origins = dict(sources)
     game.deploy_outline = outline
     return found, center
 
+
+def side_weakness(screen, found, center):
+    """Rank sides weakest-first: edge density in the strip just inside
+    each side's deploy points (toward the centre). Fewer edges = fewer
+    buildings/walls defending that approach. Returns ordered side names.
+    """
+    import cv2 as _cv2
+    import numpy as _np
+    if center is None or not found:
+        return list(found)
+    grey = _cv2.cvtColor(screen, _cv2.COLOR_BGR2GRAY)
+    edges = _cv2.Canny(grey, 60, 160)
+    h, w = edges.shape
+    scores = {}
+    for side, pts in found.items():
+        vals = []
+        for x, y in pts[:: max(1, len(pts) // 12)][:12]:
+            # sample a patch 8% of the way from the deploy point to centre
+            sx = int(x + (center[0] - x) * 0.18)
+            sy = int(y + (center[1] - y) * 0.18)
+            x0, x1 = max(0, sx - 40), min(w, sx + 40)
+            y0, y1 = max(0, sy - 40), min(h, sy + 40)
+            patch = edges[y0:y1, x0:x1]
+            if patch.size:
+                vals.append(float(_np.count_nonzero(patch)) / patch.size)
+        scores[side] = sum(vals) / len(vals) if vals else 1.0
+    order = sorted(found, key=lambda s: scores[s])
+    log.info("Smart deploy: weakest side first %s (edge density %s)",
+             order, {k: round(v, 3) for k, v in scores.items()})
+    return order
 
 BUTTON_ROW_MARGIN = 12  # px kept clear above the battle buttons
 RIGHT_CORNER = (0.88, 0.56, 0.86)  # the speed button and the Overall Damage: x from, y from, y to (screen shares)
@@ -1836,6 +1870,10 @@ def attack(game: Game, cfg: Config, target: Loot | None = None, room: dict[str, 
     elif loot_pick:
         sides = loot_pick.sides
         troop_edges = {**edges, **loot_pick.stretches}
+    elif getattr(game, "smart_order", None):
+        sides = [s for s in game.smart_order if edges.get(s)] or sides
+    if False:
+        pass
     elif game.uses("few_sides"):
         # (Only sides that have points: one with none would leave nowhere to go.)
         sides = human.fewer_sides(game.rng, [s for s in acfg.sides if edges.get(s)]) or acfg.sides
