@@ -102,7 +102,7 @@ HABITS = (
 HABIT_KEYS = tuple(h.key for h in HABITS)
 
 SPREAD = 0.25  # pauses vary by about this share either way
-HESITATE = 0.06  # chance a pause runs long (a look at the screen)
+HESITATE = 0.02  # chance a pause runs long (a look at the screen)
 HESITATE_MORE = (1.5, 2.5)  # ...by this many times
 SHORTEST = 0.6  # a pause never drops below this share of its usual length
 LONGEST = 3.0  # ...nor runs past this many times it
@@ -201,7 +201,7 @@ def threshold(rng: random.Random, health: float, on: bool = True) -> float:
     return min(0.95, max(0.05, health + rng.uniform(-0.08, 0.08)))
 
 
-LINGER_SPREAD = 0.15  # a wait outside battle runs about this share longer, give or take
+LINGER_SPREAD = 0.08  # a wait outside battle runs about this share longer, give or take
 LINGER_UPTO = 2.0  # ...of at most this many seconds of it (a minute's wait runs no longer than a 2 s one)
 LINGER_LOOK = 0.03  # chance of a longer look at the screen first
 LINGER_LOOK_SECONDS = (0.3, 1.0)  # ...this much longer
@@ -271,8 +271,8 @@ def linger_extra(seconds: float) -> float:
     return min(seconds, LINGER_UPTO) * half_normal + LINGER_LOOK * sum(LINGER_LOOK_SECONDS) / 2
 
 
-HOLD_MS = 75  # a tap's hold, about
-HOLD_RANGE = (40, 140)
+HOLD_MS = 55  # a tap's hold, about
+HOLD_RANGE = (30, 90)
 
 
 def hold_ms(rng: random.Random) -> int:
@@ -316,7 +316,7 @@ def curve(rng: random.Random, x1: int, y1: int, x2: int, y2: int, steps: int) ->
 
 
 # A look at a base, in seconds, by how close its loot is to the minimums.
-LOOK_POOR, LOOK_CLOSE, LOOK_NEAR, LOOK_PICKED = 0.25, 0.7, 1.3, 1.5
+LOOK_POOR, LOOK_CLOSE, LOOK_NEAR, LOOK_PICKED = 0.12, 0.35, 0.65, 0.8
 LOOK_SPREAD, LOOK_SHORTEST = 0.4, 0.4
 
 
@@ -336,7 +336,7 @@ def look_extra(centre: float) -> float:
     return centre * _factor(LOOK_SPREAD, LOOK_SHORTEST)
 
 
-RESULT_LOOK = 2.0  # seconds on the result screen, about
+RESULT_LOOK = 0.8  # seconds on the result screen, about
 RESULT_SPREAD, RESULT_SHORTEST = 0.35, 0.5
 
 
