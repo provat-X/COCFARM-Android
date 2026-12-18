@@ -1294,7 +1294,7 @@ class Game:
         self.screen = None
         return True
 
-    def wait_for(self, name: str, timeout: float, interval: float = 0.5, threshold: float | None = None) -> Match | None:
+    def wait_for(self, name: str, timeout: float, interval: float = 0.2, threshold: float | None = None) -> Match | None:
         deadline = self.clock() + timeout
         while True:
             started = self.clock()
