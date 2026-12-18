@@ -20,3 +20,9 @@ All original features preserved.
   default keeping only 30% reserve (was off, 70%).
 - Optional root boost: farmbot/rootboost.py (Doze whitelist, game
   process priority). Off by default, no hiding/game modification.
+
+- Notification/volume fix: System UI overlays (volume panel, heads-up
+  notifications) no longer count as "another app in front", and
+  screenshots wait briefly for the panel to clear instead of failing
+  template matches / quitting the round.
+- Troop speed default 8 (0.03s tap pause at 9 dropped taps).
