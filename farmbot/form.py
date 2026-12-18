@@ -199,6 +199,7 @@ FIELDS = [
     # Like a person
     Field("human.enabled", "bool"),
     *(Field(f"human.{h.key}", "bool") for h in HABITS),
+    Field("bot.speed_profile", "text"),
     Field("ai.enabled", "bool"),
     Field("ai.api_key", "text"),
     Field("ai.model", "text"),
