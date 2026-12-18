@@ -117,7 +117,11 @@ class AndroidDevice:
         """Touch only the game. While another app is in front (COCFARM's own
         screen, say), its taps would land on that app: wait for the game."""
         def elsewhere() -> bool:  # "": not known yet (the tap service just started), taken to be the game
-            return str(Bridge.foregroundPackage()) not in ("", self.package)
+            # System UI (volume panel, notification shade, heads-up banner)
+            # is a passing overlay over the game, not another app: treating
+            # it as "elsewhere" paused/failed rounds whenever a notification
+            # or the volume keys appeared.
+            return str(Bridge.foregroundPackage()) not in ("", self.package, "com.android.systemui")
 
         if not elsewhere():
             self._gave_up = False
@@ -190,6 +194,13 @@ class AndroidDevice:
                 # Back within seconds it picks up where it was; after longer it loads again (~15 s).
                 time.sleep(3 if time.monotonic() - away < 10 else 20)
             _status("Resuming")
+        # A volume panel / notification banner over the game would hide
+        # buttons in the frame and fail template matches: give it a moment
+        # to clear before capturing.
+        for _ in range(6):
+            if str(Bridge.foregroundPackage()) != "com.android.systemui":
+                break
+            time.sleep(0.4)
         frame = Bridge.screenshot()
         rows = np.frombuffer(bytes(frame.data), np.uint8).reshape(frame.height, frame.rowStride)
         rgba = rows[:, :frame.width * 4].reshape(frame.height, frame.width, 4)
