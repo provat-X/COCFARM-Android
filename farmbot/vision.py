@@ -253,10 +253,24 @@ def _coarse_hits(area: np.ndarray, template: np.ndarray, threshold: float) -> li
 # HUD's scale is tried at the window size too, and whichever matches is
 # remembered for it. Only these two sizes are tried, so a window caught
 # mid-animation can't lock in a wrong one.
+_RESIZED_CACHE: dict[tuple, np.ndarray] = {}
+
+
 def _resized(image: np.ndarray, scale: float) -> np.ndarray:
     if scale == 1.0:
         return image
-    return cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_LINEAR)
+    # Templates come from TemplateLibrary's cache and stay alive, so the
+    # same (image, scale) pair recurs every search; resizing each time was
+    # repeated work. Bounded cache keyed by the image buffer identity.
+    key = (image.ctypes.data, image.shape, round(scale, 4))
+    hit = _RESIZED_CACHE.get(key)
+    if hit is None:
+        if len(_RESIZED_CACHE) >= 256:
+            _RESIZED_CACHE.clear()
+        hit = cv2.resize(image, None, fx=scale, fy=scale,
+                         interpolation=cv2.INTER_LINEAR)
+        _RESIZED_CACHE[key] = hit
+    return hit
 
 
 ADAPTIVE_NEAR = 0.15  # a picture this close to matching at the window size gets the fine size search

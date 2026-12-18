@@ -197,3 +197,10 @@ wake_up = false  # every builder busy: close COCFARM, Windows opens it when the 
 # attacking, close the game until the soonest upgrade is done, then carry on.
 # COCFARM stays open (any emulator or phone); needs bot.read_village.
 pause_when_idle = false
+
+# Optional AI advisor (off by default): base analysis with a free Gemini
+# key from https://aistudio.google.com/apikey (no card needed).
+# [ai]
+# enabled = false
+# api_key = ""
+# model = "gemini-2.0-flash"
