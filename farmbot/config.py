@@ -620,6 +620,7 @@ class BotConfig:
     # "auto" (start in auto_first; once that village's stop_when_full storages
     # are full, farm the other one; stop when both are full).
     mode: str = "home"
+    speed_profile: str = "fast"  # slow | normal | fast | turbo (Settings > AI Smart)
     auto_first: str = "home"  # mode "auto": the village it starts with ("home" or "builder")
     theme: str = "auto"  # the window's look: "auto" (follow Windows), "light" or "dark"
     templates: str = "templates"
