@@ -199,6 +199,10 @@ FIELDS = [
     # Like a person
     Field("human.enabled", "bool"),
     *(Field(f"human.{h.key}", "bool") for h in HABITS),
+    Field("ai.enabled", "bool"),
+    Field("ai.api_key", "text"),
+    Field("ai.model", "text"),
+    Field("root.enabled", "bool"),
     Field("notify.discord_webhook", "text"),
     Field("notify.on_storage_full", "bool"),
     Field("notify.on_stopped", "bool"),
