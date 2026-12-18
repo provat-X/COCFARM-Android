@@ -141,13 +141,16 @@ def load_settings(folder: str):
     path = ensure_settings(folder)
     config = load_config(path)
     config = load_active(path) if config.profiles.per_account else config
-    # Fast profile: settings files written by older builds keep slow
-    # values, so floor the speeds here (user can still go faster).
-    config.attack.troop_speed = max(config.attack.troop_speed, 8)
-    config.attack.wave_speed = max(config.attack.wave_speed, 9)
-    config.builder.troop_speed = max(config.builder.troop_speed, 8)
+    # Speed profile chosen in Settings > AI Smart > Bot speed. Applied
+    # here so old settings files' slow values cannot override it.
+    profiles = {"slow": (5, 5, 4, 3.0), "normal": (7, 8, 5, 2.0),
+                "fast": (8, 9, 8, 1.0), "turbo": (9, 9, 9, 0.3)}
+    troop, wave, builder, delay = profiles.get(config.bot.speed_profile, profiles["fast"])
+    config.attack.troop_speed = troop
+    config.attack.wave_speed = wave
+    config.builder.troop_speed = builder
     config.bot.collect_every = 1
-    config.bot.loop_delay = min(config.bot.loop_delay, 1.0)
+    config.bot.loop_delay = delay
     return config
 
 
@@ -265,6 +268,9 @@ PAGES = [
                   action="test_alert"),
         ]},
         {"title": "AI Smart", "items": [
+            _item("bot.speed_profile", "choice", "Bot speed", "How fast the bot plays. Turbo is fastest "
+                  "but least human-like; Slow is safest.",
+                  options={"slow": "Slow (safest)", "normal": "Normal", "fast": "Fast", "turbo": "Turbo (fastest)"}),
             _item("ai.enabled", "switch", "AI advisor", "Base analysis with a free Gemini key "
                   "(aistudio.google.com/apikey). Strategy, army and 3-star estimate in the log."),
             _item("ai.api_key", "text", "Gemini API key", "Free key, no card needed. Stored only on this phone.",
